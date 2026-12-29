@@ -47,6 +47,9 @@ function smoke() {
       fits();
       const tower=UI.tower, canvas=tower.canvas;
       check(tower.bases.length===7 && canvas.width && (innerWidth===390 ? tower.ctx : tower.gl?.info.render.calls),'tower render');
+      check(tower.bases.every((b,i,all)=>b.geometry.type==='CylinderGeometry' &&
+        b.geometry.parameters.radialSegments>=32 && (!i || b.geometry.parameters.radiusTop<all[i-1].geometry.parameters.radiusTop)), 'round tapered tower');
+      check(tower.bases.every(b=>b.parent.children.length>14),'furnished rooms');
       const pointer=(el,type,x,y)=>{
         const rect=el.getBoundingClientRect();
         el.dispatchEvent(new PointerEvent('pointer'+type,{pointerId:5,clientX:rect.left+x,clientY:rect.top+y}));
