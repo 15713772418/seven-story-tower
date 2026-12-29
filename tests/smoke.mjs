@@ -56,6 +56,12 @@ function smoke() {
         pointer(canvas,'down',...xy);
         pointer(canvas,'up',...xy);
       };
+      function settle(){
+        if(tower.flight)tower.flight.start-=600;
+        tower.draw();
+      }
+      check(tower.room===1 && get('screen-game').clientWidth===innerWidth,'immersive room');
+      click('#view');settle();
       const before=tower.camera.position.clone();
       pointer(canvas,'down',50,50);
       pointer(canvas,'move',160,85);
@@ -64,10 +70,27 @@ function smoke() {
       const zoom=tower.camera.zoom;
       canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:-100}));
       check(tower.camera.zoom>zoom,'zoom');
-      click('.view-tools button:last-child');
-      check(tower.camera.zoom>2,'focus');
-      click('.view-tools button');
+      click('.view-tools button:last-child');settle();
+      check(tower.room===1,'focus');
+      click('.view-tools button');settle();
+      press(tower.bases[0].parent);settle();
+      check(tower.room===1,'enter');
+      function place(i){
+        click('#place button:nth-of-type('+(i%4+1)+')');
+        settle();
+        const row=Storage.loadAuto().floorRecords[Math.floor(i/3)+1][i%3];
+        if(i>0 && i<4){
+          press(tower.gems.find(o=>o.userData.record.id===row.id));
+          const detail=get('records').querySelector('.selected-record')?.textContent || '';
+          check(detail.includes(row.placementLabel) && detail.includes(row.dialogueSnapshot[0].text),'inspect '+row.placementSpot);
+          click('#memories button');
+        }
+        check(row.placementSpot===['table','desk','wall','shelf'][i%4] && row.dialogueSnapshot.length>=3,'placed');
+      }
       function task(){
+        settle();
+        for(let i=0;i<10 && !get('talk').classList.contains('is-hidden');i++)click('#talk');
+        check(!get('ui-event-whisper').textContent.includes('[object Object]'),'task prompt');
         const btn=(i=1)=>click('#task .board button:nth-of-type('+i+')');
         check(!get('ui-choices-list').getClientRects().length,'gated');
         switch(UI.engine.state.bodyFloor){
@@ -93,6 +116,7 @@ function smoke() {
       }
       task();
       click('#ui-choices-list button');
+      place(0);
       check(Storage.loadAuto().floorRecords[1][0].actionSummary.includes('小熊'),'saved action');
       pointer(canvas,'move',...tower.project(tower.gems[0]));
       check(tower.tip.textContent.includes(tower.gems[0].userData.record.title),'hover');
@@ -104,6 +128,10 @@ function smoke() {
       check(Storage.listSlots().every(x=>x===null),'empty slots');
       click('#save-slots-list button');
       click('#modal-saves .btn-close');
+      click('#view');settle();
+      press(tower.gems[0]);
+      check(get('records').textContent.includes('桌子上'),'external memory');
+      click('#memories button');
       press(tower.heart);
       click('#btn-next-quote');
       const saved = Storage.loadAuto();
@@ -117,6 +145,7 @@ function smoke() {
       for (let i=1;i<21;i++) {
         task();
         click('#ui-choices-list button:last-child');
+        place(i);
         click('#btn-next-step');
       }
       check(Storage.loadAuto().finished && get('ending-title').textContent===Storage.loadAuto().ending.title,'ending');
@@ -141,10 +170,11 @@ function smoke() {
       for (let i=0;i<3;i++) {
         task();
         click('#ui-choices-list button:last-child');
+        place(i);
         click('#btn-next-step');
       }
       check(tower.mist.material.color.equals(new THREE.Color(0x96dfff)) && get('ui-sync-rate').textContent==='80%','lag');
-      click('#btn-enter-floating');
+      click('#btn-open-floating-top');
       check(Storage.loadAuto().bodyFloor===2 && Storage.loadAuto().inFloatingRoom,'next floor visit');
       parent.postMessage('SMOKE_PASS '+innerWidth,'*');
     } catch (error) {

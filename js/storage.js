@@ -37,7 +37,10 @@
     return rows && Object.keys(rows).length === 7 && Array.from({length:7},(_,i)=>i+1).every(f=>{
       const events = s.history.filter(h=>!h.inFloatingRoom && h.floor===f);
       return Array.isArray(rows[f]) && rows[f].length===events.length && rows[f].every((r,i)=>
-        r && r.floor===f && r.turn===events[i].turn && r.eventId===events[i].eventId &&
+        r && (!Object.hasOwn(r,'placementSpot') || (
+          Object.hasOwn(game.Homes.spots,r.placementSpot) && id(r.placementLabel) && id(r.propType)
+          && Array.isArray(r.dialogueSnapshot) && r.dialogueSnapshot.every(d=>d && id(d.speaker) && id(d.text)))) &&
+        r.floor===f && r.turn===events[i].turn && r.eventId===events[i].eventId &&
         [r.taskName,r.actionSummary].every(x=>id(x) && x.length<=512) &&
         (r.createdAt===null || Number.isSafeInteger(r.createdAt) && r.createdAt>0));
     });
@@ -88,6 +91,14 @@
       }
       const expected = replay.getState();
       if (!s.floorRecords) delete expected.floorRecords;
+      else for(const row of Object.values(expected.floorRecords).flat()){
+        const original=s.floorRecords[row.floor].find(r=>r.turn===row.turn);
+        if(!original.placementSpot){
+          for(const key of ['placementSpot','placementLabel','propType','dialogueSnapshot']) delete row[key];
+        } else if(original.dialogueSnapshot.length===2 && original.placementSpot==='table' && original.dialogueSnapshot[0].text===row.choiceText && original.dialogueSnapshot[1].text===row.outcome){
+          game.Homes.furnish(row);
+        }
+      }
       return Object.keys(s).length === Object.keys(expected).length
         && Object.keys(expected).every(key => JSON.stringify(expected[key]) === JSON.stringify(s[key]));
     }

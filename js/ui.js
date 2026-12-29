@@ -14,13 +14,32 @@
     for (const {keepsake:k} of event.choices) if (k) relics.set(k.id,k);
   }
   const tower = new game.TowerRenderer($('tower-stage'), enter, memories);
-  let task;
+  const {homes,spots,lines}=game.Homes;
+  const now=s=>/now|present|current|现在|此刻|如今/i.test(s);
+  const speaker=(s,f)=>now(s)?'现在的我':story.floors[f-1].pastSelfName || '那时的我';
+  let task,activeFloor;
+  tower.onView=f=>{
+    document.body.classList.toggle('outside',!f);
+    document.body.classList.toggle('visiting',!!f && f!==activeFloor);
+    put('view',!f || f!==activeFloor?'回到当前家园':'塔外全景');
+    put('nav-stage-pill',(f||activeFloor)+'F · '+homes[(f||activeFloor)-1]);
+  };
+  on('view',()=>tower.fly(tower.room===activeFloor?0:activeFloor));
+  on('album',()=>memories(tower.room));
+  function say(d){
+    tower.speaking=now(d.speaker)?0:1;
+    put('ui-whisper-speaker',(tower.speaking?'🌱 ':'🌞 ')+speaker(d.speaker,activeFloor));
+    put('ui-event-whisper',d.text);
+  }
   function memories(floor, selected) {
     const rows = floor ? engine.state.floorRecords[floor] : Object.values(engine.state.floorRecords).flat();
     put('memory-title',(floor ? floor+'F · '+story.floors[floor-1].stage : '七层')+' 记忆展柜');
     const cards = rows.map(r=>{
       const lag = r.bodyFloor-r.spiritFloor;
       const node = card(r.floor+'F · '+r.title, r.taskName+' · '+r.actionSummary);
+      const prop=story.events[r.floor].find(e=>e.id===r.eventId)?.placement?.propLabel;
+      node.append(element('strong',r.floor+'F '+r.placementLabel+(prop?' · '+prop:'')),
+        ...r.dialogueSnapshot.map(d=>element('p',speaker(d.speaker,r.floor)+'「'+d.text+'」')));
       node.append(element('strong','我选择了「'+r.choiceText+'」'),element('p',r.outcome),
         element('p',r.bodyFloor ? (r.keepsake ? '信物 '+r.keepsake.icon+r.keepsake.name : '未获得新信物')+
           ' · 抉择后肉体 '+r.bodyFloor+'F / 精神 '+r.spiritFloor+'F · '+(lag?'相距 '+lag+' 层':'身心同频') : '旧存档未记录信物与身心位置'));
@@ -103,7 +122,7 @@
     const lag = engine.getLag(), rate = engine.getSyncRate();
     document.body.classList.toggle('lag',!!lag);
     document.body.style.setProperty('--glow',f.palette.glow);
-    put('nav-stage-pill',f.floor+'F · '+f.name);
+    put('hud','幸福 '+s.happiness+'　活力 '+s.vitality+'　觉察 '+s.insight+'　'+(lag?'相距 '+lag+' 层':'同步 '+rate+'%'));
     put('ui-floor-num',f.floor+'F');
     put('ui-floor-name',f.name);
     put('ui-floor-subtitle',f.subtitle);
@@ -137,19 +156,50 @@
   function scene(prefix,event) {
     if (prefix==='ui') put('ui-event-progress','第 '+(engine.state.floorStep+1)+' 幕 / 3');
     put(prefix+'-event-title',event.title);
-    put(prefix+'-event-scene',event.scene);
+    put(prefix+'-event-scene',prefix==='floating'?lines(event).map(d=>speaker(d.speaker,activeFloor)+'：'+d.text).join('\n'):event.scene);
     put(prefix+'-event-whisper',event.innerVoice);
     show(prefix+'-outcome-panel',false);
     show(prefix+'-choices-list',prefix!=='ui');
     if (prefix==='ui') {
-      show('task',true);
+      document.querySelector('.narrative-panel').scrollTop=0;
+      activeFloor=engine.state.bodyFloor;
+      tower.fly(activeFloor);
+      show('task',false);
+      show('place',false);
+      show('talk',true);
+      const script=lines(event);
+      let index=0;
+      say(script[index++] || {speaker:'past',text:event.title});
+      on('talk',()=>{
+        if(index<script.length)return say(script[index++]);
+        say({speaker:event.taskPrompt?.speaker || 'past',text:(typeof event.taskPrompt==='string'?event.taskPrompt:event.taskPrompt?.text) || '陪我一起完成这件小事，好吗？'});
+        show('talk',false);
+        show('task',true);
+      });
       game.MiniGames.mount($('task'),engine.state.bodyFloor,engine.state.floorStep,result=>{
         task=result;
         show('ui-choices-list',!!result);
+        if(result)$('ui-choices-list').scrollIntoView({block:'nearest'});
       },engine.state.floorRecords);
     }
     $(prefix+'-choices-list').replaceChildren(...event.choices.map(c=>{
-      const btn = element('button',c.text,()=>choose(prefix,c.id));
+      const btn = element('button','现在的我 · '+(c.replyLine || c.text),()=>{
+        if(prefix!=='ui')return choose(prefix,c.id);
+        say({speaker:'past',text:c.pastReaction || c.outcome});
+        show('ui-choices-list',false);
+        show('task',false);
+        show('place',true);
+        document.querySelector('.narrative-panel').scrollTop=0;
+        $('btn-open-floating-top').disabled=true;
+        tower.ready=false;
+        const preferred=event.placement?.defaultSpot || event.placementSpot || event.recommendedSpot || ['table','desk','wall'][engine.state.floorStep];
+        $('place').replaceChildren(element('p','把「'+(event.placement?.propLabel || event.title)+'」放在哪里？'),...Object.entries(spots).map(([key,label],i)=>
+          element('button',['🪑','📖','🖼️','📚'][i]+label+(preferred===key?' · 推荐':''),()=>{
+            task.placementSpot=key;
+            show('place',false);
+            choose(prefix,c.id);
+          })));
+      });
       btn.append(element('small',c.hint));
       return btn;
     }));
@@ -158,6 +208,7 @@
   function choose(prefix,id) {
     const before = engine.getState();
     if (prefix==='ui' && !task) return;
+    const reaction=engine.getCurrentEvent().choices.find(c=>c.id===id)?.pastReaction;
     const r = engine.choose(id,prefix==='ui' ? task : undefined);
     if (prefix==='ui') show('task',false);
     const floating = before.inFloatingRoom;
@@ -169,7 +220,7 @@
     show(prefix+'-choices-list',false);
     const base = prefix+'-outcome-';
     show(base+'panel',true);
-    put(base+'text',r.outcome);
+    put(base+'text',floating?(reaction || r.outcome):'✦ 已放在 '+r.state.floorRecords[activeFloor].at(-1).placementLabel);
     const changes = {...stats,spiritFloor:'精神楼层'};
     put(base+'deltas',Object.keys(changes).filter(k=>before[k]!==r.state[k])
       .map(k=>changes[k]+' '+signed(r.state[k]-before[k])).join('　'));

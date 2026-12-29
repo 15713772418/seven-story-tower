@@ -10,6 +10,24 @@
     inFloatingRoom: false, floatingRoomUsesOnFloor: 0, finished: false, ending: null
   });
 
+  const homes=['童年老家','少年教室','第一间出租屋','婚后新家','中年书房','晚秋茶室','星穹阁楼'].map((name,i)=>game.STORY_DATA?.floors[i].roomName || name);
+  const spots={table:'桌子上',desk:'书桌上',wall:'墙上',shelf:'架子上'};
+  function lines(event){
+    const raw=event.dialogues?.length ? event.dialogues : [event.scene,event.innerVoice];
+    return raw.filter(Boolean).map(d=>({
+      speaker:typeof d==='string'?'past':d.speaker || d.role || 'past',
+      text:typeof d==='string'?d:d.text || d.line || d.content
+    })).filter(d=>d.text);
+  }
+  function furnish(row,event={},choice={},task={}){
+    const spot=Object.hasOwn(spots,task.placementSpot)?task.placementSpot:'table';
+    return Object.assign(row,{placementSpot:spot,placementLabel:homes[row.floor-1]+' · '+spots[spot],
+      propType:event.placement?.propType || event.propType || ['box','kite','crystal','pillar','mirror','letter','star'][row.floor-1],
+      dialogueSnapshot:[...lines(event),...(event.taskPrompt?[{speaker:event.taskPrompt.speaker || 'past',
+        text:typeof event.taskPrompt==='string'?event.taskPrompt:event.taskPrompt.text}]:[]),{speaker:'now',text:choice.replyLine || row.choiceText},
+        {speaker:'past',text:choice.pastReaction || row.outcome}]});
+  }
+  game.Homes={homes,spots,lines,furnish};
   function record(h, task, effects={}, keepsake=null, state) {
     return {id:h.eventId+'-'+h.turn, floor:h.floor, eventId:h.eventId,
       title:h.title || h.eventId, taskName:task?.taskName || '旅程抉择',
@@ -33,6 +51,9 @@
         for (const h of next.history) if (!h.inFloatingRoom && next.floorRecords[h.floor]) {
           next.floorRecords[h.floor].push(record(h));
         }
+      }
+      for(const row of Object.values(next.floorRecords).flat()){
+        if(!row.placementSpot) furnish(row);
       }
       this.storage?.saveAuto(next);
       this.state = next;
@@ -120,7 +141,8 @@
         choiceId, text: choice.text, outcome, inFloatingRoom });
       if (!inFloatingRoom) {
         const entry = s.history.at(-1);
-        s.floorRecords[floor].push(task?.createdAt===null ? record(entry) : record(entry,task,effects,keepsake,s));
+        const row=task?.createdAt===null ? record(entry) : record(entry,task,effects,keepsake,s);
+        s.floorRecords[floor].push(task?.createdAt===null ? furnish(row) : furnish(row,event,choice,task));
       }
       this.storage?.saveAuto(s);
       return copy({ outcome, effects, keepsake, state: s, floorAdvanced: floor !== s.bodyFloor,

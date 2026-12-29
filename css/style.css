@@ -176,3 +176,54 @@ small { font-weight:400 }
 .board .sealed { padding:15px; border:2px dashed #bd8d62; background:#fff9e4 }
 .sealed:after { content:'印'; border-radius:50%; background:#b54035; padding:5px 10px; color:white }
 #records .selected-record { outline:2px solid #df9133; outline-offset:-2px }
+
+/* Full viewport stage and dialogue dock */
+body:has(#screen-game.is-active) { overflow:hidden }
+#screen-game { position:fixed; inset:0; background:radial-gradient(ellipse at 50% 20%,#fff3ce88,transparent 65%) }
+#screen-game .top-nav { position:absolute; inset:10px 2% auto; z-index:3; margin:auto; max-width:1150px; padding:6px 12px; background:#fffcf1eb; border-radius:24px; box-shadow:0 6px 26px #59473420; font-size:14px; gap:6px }
+#screen-game .top-nav button { padding:6px 10px; font-size:14px }
+#screen-game .nav-actions { gap:5px }
+#screen-game .brand-title,.status-card,.tower-panel-header,.floating-cta-card,#ui-event-scene,.whisper-avatar { display:none }
+#screen-game .game-layout { display:block }
+#screen-game .tower-panel { position:absolute; inset:64px 0 38%; padding:0; background:none; border:none; box-shadow:none; max-width:none }
+.outside #screen-game .tower-panel,.visiting #screen-game .tower-panel { bottom:0 }
+#tower-stage { width:100%; height:100%; max-width:none; margin:0; aspect-ratio:auto }
+.level { left:clamp(8px,calc(50% - 32vh),45%) }
+.view-tools { position:absolute; bottom:12px; right:3%; z-index:1 }
+.narrative-panel { position:absolute; bottom:2%; left:50%; translate:-50%; width:min(94%,860px); max-height:39%; overflow:auto; border-radius:24px; box-shadow:0 12px 48px #56321830; background:#fff8eae8; backdrop-filter:blur(14px) }
+.visiting .narrative-panel,.outside .narrative-panel { display:none }
+#ui-story-card { background:transparent; box-shadow:none; padding:12px 20px }
+#ui-story-card .story-header { float:right; gap:10px }
+#ui-event-title { margin:0; font-size:18px }
+#ui-whisper-box { margin:6px 0; padding:6px 12px; background:#ffffff9e; border-radius:16px }
+#ui-whisper-speaker { color:#a35231; font-weight:bold }
+#talk { display:block; margin-left:auto; background:#ffda8e }
+#place { text-align:center }
+#place button { margin:3px; background:#ffe1a9 }
+#task { margin:6px 0; padding:8px }
+#ui-choices-list button { padding:6px 12px; line-height:1.45 }
+#ui-choices-list small { display:none }
+#ui-outcome-panel { margin:4px 0; padding:6px }
+@media(max-width:920px){
+ #screen-game .top-nav { flex-wrap:wrap; top:4px; padding:4px; gap:2px }
+ #screen-game .nav-actions { width:100%; gap:3px }
+ #screen-game .top-nav button,#hud,#screen-game .nav-stage-pill { padding:5px; font-size:12px }
+ #screen-game .tower-panel { top:92px; bottom:47% }
+ #screen-game .nav-brand { gap:2px }
+ #screen-game .audio-label,.story-keepsakes-mini { display:none }
+ .narrative-panel { max-height:48%; bottom:1% }
+ #ui-story-card { padding:10px; font-size:14px }
+}
+
+#ui-event-whisper { font-size:16px; line-height:1.7; color:#513932 }
+#ui-whisper-speaker { font-size:14px }
+#ui-story-card .whisper-content { width:100% }
+#ui-story-card .whisper-bubble { padding:10px 14px }
+#screen-game .top-nav { flex-wrap:wrap }
+#screen-game .view-tools button { background:#fffaf0dc }
+#screen-game .narrative-panel { bottom:3% }
+@media(max-width:600px){
+  #ui-event-whisper { font-size:14px }
+  #screen-game .top-nav button { padding:4px; font-size:11px }
+  #screen-game .nav-actions { flex-wrap:nowrap }
+}

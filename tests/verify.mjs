@@ -31,7 +31,7 @@ const engine = new Engine(story, store);
 const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)));
 const play = sign => {
   const choice = engine.getCurrentEvent().choices.find(c => sign * c.effects.spiritDelta > 0);
-  return engine.choose(choice.id,{taskName:'整理记忆',actionSummary:'收好第 '+(engine.state.turn+1)+' 件宝物'});
+  return engine.choose(choice.id,{placementSpot:['wall','desk','shelf','table'][engine.state.turn%4],taskName:'整理记忆',actionSummary:'收好第 '+(engine.state.turn+1)+' 件宝物'});
 };
 
 const start = engine.newGame();
@@ -42,6 +42,8 @@ assert.equal(engine.getLag(), 1);
 assert.equal(engine.getSyncRate(), 80);
 const lagged = engine.getState();
 assert.equal(lagged.floorRecords[1].length,3);
+same(lagged.floorRecords[1].map(r=>r.placementSpot),['wall','desk','shelf']);
+assert(lagged.floorRecords[1].every(r=>r.propType && r.placementLabel && r.dialogueSnapshot.length>=2));
 assert.equal(lagged.floorRecords[1][2].bodyFloor,2);
 assert.equal(lagged.floorRecords[1][2].spiritFloor,1);
 assert.equal(lagged.floorRecords[1][0].actionSummary,'收好第 1 件宝物');
