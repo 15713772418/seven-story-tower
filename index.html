@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>心塔七重 · The Seven-Story Tower</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-floor-1">
+  <!-- Decorative animated storybook sky & clouds -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-glow"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="sky-stars"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== 1. TITLE SCREEN ==================== -->
+    <section id="screen-title" class="screen screen-title is-active" aria-label="标题封面">
+      <div class="title-card paper-card">
+        <div class="title-top-actions">
+          <span class="offline-pill">✦ 纯离线治愈绘本互动</span>
+          <button type="button" class="btn-icon-pill js-toggle-audio" aria-label="切换音效">
+            <span class="audio-icon">🔊</span>
+            <span class="audio-label">音效已开</span>
+          </button>
+        </div>
+
+        <div class="title-hero">
+          <div class="title-emblem" aria-hidden="true">
+            <svg viewBox="0 0 220 230" class="title-emblem-svg">
+              <defs>
+                <radialGradient id="titleHalo" cx="50%" cy="48%" r="50%">
+                  <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.95"/>
+                  <stop offset="60%" stop-color="#ffd79b" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#ffd79b" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="titleTowerGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6b6399"/>
+                  <stop offset="35%" stop-color="#e39c6b"/>
+                  <stop offset="70%" stop-color="#9cc9e8"/>
+                  <stop offset="100%" stop-color="#9ad1a5"/>
+                </linearGradient>
+              </defs>
+              <circle cx="110" cy="112" r="95" fill="url(#titleHalo)"/>
+              <!-- Soft clouds behind emblem -->
+              <g fill="#ffffff" opacity="0.78">
+                <ellipse cx="45" cy="152" rx="28" ry="12"/>
+                <ellipse cx="62" cy="146" rx="18" ry="10"/>
+                <ellipse cx="176" cy="96" rx="26" ry="11"/>
+                <ellipse cx="160" cy="90" rx="16" ry="9"/>
+              </g>
+              <!-- Little hills -->
+              <path d="M22 204 Q72 178 115 198 Q162 176 200 204 Z" fill="#a8d8a8"/>
+              <!-- Stylized 7-story miniature tower -->
+              <g>
+                <path d="M74 198 L78 58 Q110 26 142 58 L146 198 Z" fill="url(#titleTowerGrad)" stroke="#7c5d49" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Roof star & dome -->
+                <path d="M72 60 Q110 22 148 60 Z" fill="#4f568a" stroke="#7c5d49" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="110" cy="26" r="5" fill="#ffe184"/>
+                <!-- Floor divider lines -->
+                <line x1="77" y1="78" x2="143" y2="78" stroke="#fff7ec" stroke-width="2" opacity="0.75"/>
+                <line x1="76" y1="98" x2="144" y2="98" stroke="#fff7ec" stroke-width="2" opacity="0.75"/>
+                <line x1="76" y1="118" x2="144" y2="118" stroke="#fff7ec" stroke-width="2" opacity="0.75"/>
+                <line x1="75" y1="138" x2="145" y2="138" stroke="#fff7ec" stroke-width="2" opacity="0.75"/>
+                <line x1="75" y1="158" x2="145" y2="158" stroke="#fff7ec" stroke-width="2" opacity="0.75"/>
+                <line x1="74" y1="178" x2="146" y2="178" stroke="#fff7ec" stroke-width="2" opacity="0.75"/>
+                <!-- Warm glowing central floating heart room -->
+                <g class="emblem-float">
+                  <rect x="92" y="102" width="36" height="34" rx="10" fill="#fff7dd" stroke="#d9934c" stroke-width="2.6"/>
+                  <path d="M90 106 Q110 92 130 106" fill="none" stroke="#d9934c" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M110 125 C102 119 102 112 106.5 112 C108.8 112 110 114 110 114 C110 114 111.2 112 113.5 112 C118 112 118 119 110 125 Z" fill="#f08a6c"/>
+                </g>
+                <!-- Glowing heart string between top body dot & lower spirit dot -->
+                <path d="M132 88 C118 104 102 136 88 150" fill="none" stroke="#9bd2ff" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                <circle cx="132" cy="88" r="5.5" fill="#e9845a" stroke="#fff7ec" stroke-width="2"/>
+                <circle cx="88" cy="150" r="5.5" fill="#b4e4ff" stroke="#ffffff" stroke-width="2"/>
+              </g>
+              <!-- Twinkling stars -->
+              <g fill="#ffe184">
+                <circle cx="54" cy="48" r="2.5"/>
+                <circle cx="170" cy="42" r="3"/>
+                <circle cx="182" cy="64" r="2"/>
+                <circle cx="42" cy="82" r="2"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="title-copy">
+            <p class="title-en">THE SEVEN-STORY TOWER</p>
+            <h1 class="title-zh">心塔七重</h1>
+            <p class="title-tagline" id="title-tagline">
+              肉体拾级而上，精神有时停在旧日的风里。<br>
+              走进中央的悬空心室，把落下的自己轻轻接回家。
+            </p>
+          </div>
+        </div>
+
+        <div id="title-continue-banner" class="continue-banner is-hidden">
+          <div class="continue-meta">
+            <span class="continue-badge">上次旅程</span>
+            <span id="title-continue-info">第 1 层 · 童年绿意花园</span>
+          </div>
+          <button type="button" id="btn-continue-game" class="btn btn-primary btn-lg">
+            继续旅程 →
+          </button>
+        </div>
+
+        <div class="title-actions">
+          <button type="button" id="btn-new-game" class="btn btn-primary btn-lg">
+            ✦ 开启新的人生
+          </button>
+          <button type="button" id="btn-title-load" class="btn btn-soft">
+            📂 读取存档
+          </button>
+          <button type="button" id="btn-title-collection" class="btn btn-soft">
+            📖 人生图鉴 <span id="title-collection-badge" class="mini-count">0</span>
+          </button>
+        </div>
+
+        <div class="title-footer-note">
+          <span>七层人生阶段 · 身心同步机制 · 中央悬空心室 · 多重结局与信物收藏</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MAIN GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen screen-game" aria-label="主游戏界面">
+      <header class="top-nav">
+        <div class="nav-brand">
+          <button type="button" id="btn-back-title" class="brand-btn" title="返回封面（已自动存档）">
+            <span class="brand-mark">✦</span>
+            <span class="brand-title">心塔七重</span>
+          </button>
+          <span class="nav-stage-pill" id="nav-stage-pill">1F · 童年绿意花园</span>
+        </div>
+        <div class="nav-actions">
+          <button type="button" id="btn-open-floating-top" class="btn btn-floating-mini">
+            <span class="pulse-dot"></span> 悬空心室
+          </button>
+          <button type="button" id="btn-open-saves" class="btn btn-nav">💾 存档</button>
+          <button type="button" id="btn-open-collection" class="btn btn-nav">📖 图鉴</button>
+          <button type="button" class="btn btn-nav js-toggle-audio" aria-label="切换音效">
+            <span class="audio-icon">🔊</span>
+            <span class="audio-label">音效</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="game-layout">
+        <!-- Left/Center: Interactive Seven-Story Tower Stage -->
+        <section class="tower-panel paper-card" aria-label="七层心塔交互视图">
+          <div class="tower-panel-header">
+            <div class="tower-legend">
+              <span class="legend-item legend-body"><i class="dot"></i>肉体</span>
+              <span class="legend-item legend-spirit"><i class="dot"></i>精神</span>
+              <span class="legend-item legend-string" id="legend-string-status"><i class="line"></i>心弦同频</span>
+            </div>
+            <span class="tower-hint">点击中央悬空心室可随时内观</span>
+          </div>
+
+          <div id="tower-stage" class="tower-stage">
+            <!-- Rendered by window.TowerGame.TowerRenderer -->
+          </div>
+        </section>
+
+        <!-- Right: Narrative, Meters & Choices -->
+        <section class="narrative-panel">
+          <!-- Sync & Status Dashboard Card -->
+          <div class="status-card paper-card">
+            <div class="floor-identity">
+              <div class="floor-badge-group">
+                <span class="floor-num-badge" id="ui-floor-num">1F</span>
+                <div>
+                  <h2 class="floor-name" id="ui-floor-name">童年绿意花园</h2>
+                  <p class="floor-subtitle" id="ui-floor-subtitle">人生启程 · 好奇与信赖</p>
+                </div>
+              </div>
+              <span class="psychology-pill" id="ui-psych-theme">纯真与探索</span>
+            </div>
+
+            <!-- Body vs Spirit Sync Bar -->
+            <div class="sync-box" id="ui-sync-box">
+              <div class="sync-row">
+                <div class="sync-floors">
+                  <span class="chip-body">肉体 <strong id="ui-body-floor">1F</strong></span>
+                  <span class="sync-connector" id="ui-sync-connector">⟷</span>
+                  <span class="chip-spirit">精神 <strong id="ui-spirit-floor">1F</strong></span>
+                </div>
+                <div class="sync-rate-label">
+                  <span id="ui-sync-status-text" class="sync-status-tag">身心合一</span>
+                  <strong id="ui-sync-rate">100%</strong>
+                </div>
+              </div>
+              <div class="sync-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="ui-sync-bar-track">
+                <div class="sync-bar-fill" id="ui-sync-bar-fill" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Three Cartoon Meters -->
+            <div class="meters-grid">
+              <div class="meter-item meter-happiness" data-stat="happiness">
+                <div class="meter-head">
+                  <span class="meter-label">💛 幸福感</span>
+                  <span class="meter-val-wrap">
+                    <strong id="ui-stat-happiness">50</strong>
+                    <span class="stat-delta" id="delta-happiness"></span>
+                  </span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-happiness" style="width: 50%"></div></div>
+              </div>
+              <div class="meter-item meter-vitality" data-stat="vitality">
+                <div class="meter-head">
+                  <span class="meter-label">🌿 活力</span>
+                  <span class="meter-val-wrap">
+                    <strong id="ui-stat-vitality">50</strong>
+                    <span class="stat-delta" id="delta-vitality"></span>
+                  </span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-vitality" style="width: 50%"></div></div>
+              </div>
+              <div class="meter-item meter-insight" data-stat="insight">
+                <div class="meter-head">
+                  <span class="meter-label">✨ 觉察</span>
+                  <span class="meter-val-wrap">
+                    <strong id="ui-stat-insight">50</strong>
+                    <span class="stat-delta" id="delta-insight"></span>
+                  </span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-insight" style="width: 50%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Story Event / Outcome Card -->
+          <div class="story-card paper-card" id="ui-story-card">
+            <div class="story-header">
+              <span class="story-step-pill" id="ui-event-progress">第 1 幕</span>
+              <div class="story-keepsakes-mini" id="ui-keepsakes-mini" title="本程已收集信物">
+                <span>🎐 信物 <strong id="ui-keepsake-count">0</strong></span>
+              </div>
+            </div>
+
+            <h3 class="story-title" id="ui-event-title">载入心塔故事中…</h3>
+            <p class="story-scene" id="ui-event-scene"></p>
+
+            <!-- Spirit Whisper Bubble -->
+            <div class="whisper-bubble" id="ui-whisper-box">
+              <div class="whisper-avatar" aria-hidden="true">👻</div>
+              <div class="whisper-content">
+                <span class="whisper-speaker" id="ui-whisper-speaker">精神的低语</span>
+                <p class="whisper-text" id="ui-event-whisper"></p>
+              </div>
+            </div>
+
+            <!-- Choices List -->
+            <div class="choices-list" id="ui-choices-list" role="group" aria-label="人生选择"></div>
+
+            <!-- Immediate Outcome Feedback -->
+            <div class="outcome-panel is-hidden" id="ui-outcome-panel">
+              <div class="outcome-badge">✦ 心境回响</div>
+              <p class="outcome-text" id="ui-outcome-text"></p>
+              <div class="outcome-deltas" id="ui-outcome-deltas"></div>
+              <div class="outcome-keepsake is-hidden" id="ui-outcome-keepsake">
+                <span class="keepsake-orb-icon" id="ui-outcome-ks-icon">🎐</span>
+                <div>
+                  <div class="keepsake-unlock-tag">获得人生信物</div>
+                  <strong id="ui-outcome-ks-name"></strong>
+                  <p id="ui-outcome-ks-desc"></p>
+                </div>
+              </div>
+              <button type="button" id="btn-next-step" class="btn btn-primary btn-block">
+                继续旅程 →
+              </button>
+            </div>
+          </div>
+
+          <!-- Prominent Floating Room Call-to-Action Card -->
+          <div class="floating-cta-card paper-card" id="ui-floating-cta-card">
+            <div class="floating-cta-info">
+              <div class="floating-cta-icon" aria-hidden="true">🏮</div>
+              <div>
+                <h4 class="floating-cta-title">中央悬空心室</h4>
+                <p class="floating-cta-desc" id="ui-floating-cta-desc">
+                  随时停下脚步，在悬空心室静心内观、重温信物，让精神跟上肉体的步伐。
+                </p>
+              </div>
+            </div>
+            <button type="button" id="btn-enter-floating" class="btn btn-floating">
+              进入悬空心室 ✦
+            </button>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ==================== 3. ENDING POSTCARD SCREEN ==================== -->
+    <section id="screen-ending" class="screen screen-ending" aria-label="人生结局明信片">
+      <div class="postcard-wrapper">
+        <article class="postcard paper-card">
+          <div class="postcard-header">
+            <div class="postcard-stamp">
+              <span class="stamp-badge" id="ending-badge">✦</span>
+              <span class="stamp-caption">7F 星穹邮戳</span>
+            </div>
+            <div class="postcard-title-block">
+              <p class="postcard-kicker">心塔七重 · 人生明信片</p>
+              <h2 class="postcard-title" id="ending-title">归途星光</h2>
+              <p class="postcard-tagline" id="ending-tagline"></p>
+            </div>
+          </div>
+
+          <div class="postcard-divider"></div>
+
+          <div class="postcard-body">
+            <div class="postcard-letter">
+              <p class="ending-summary" id="ending-summary"></p>
+              <blockquote class="ending-epilogue" id="ending-epilogue"></blockquote>
+            </div>
+
+            <aside class="postcard-metrics">
+              <div class="ending-sync-card">
+                <span class="ending-metric-title">身心同步评价</span>
+                <div class="ending-sync-big" id="ending-sync-rate">100%</div>
+                <p class="ending-sync-floors" id="ending-sync-floors">肉体 7F · 精神 7F</p>
+                <p class="ending-sync-comment" id="ending-sync-comment"></p>
+              </div>
+              <div class="ending-stats-row">
+                <div><span>💛 幸福感</span><strong id="ending-happiness">0</strong></div>
+                <div><span>🌿 活力</span><strong id="ending-vitality">0</strong></div>
+                <div><span>✨ 觉察</span><strong id="ending-insight">0</strong></div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="postcard-keepsakes">
+            <h4>此程珍藏的信物</h4>
+            <div class="ending-keepsakes-list" id="ending-keepsakes-list"></div>
+          </div>
+
+          <div class="postcard-actions">
+            <button type="button" id="btn-ending-restart" class="btn btn-primary btn-lg">
+              ✦ 开启下一段人生
+            </button>
+            <button type="button" id="btn-ending-collection" class="btn btn-soft">
+              📖 查看人生图鉴
+            </button>
+            <button type="button" id="btn-ending-export" class="btn btn-soft">
+              📥 导出纪念存档
+            </button>
+            <button type="button" id="btn-ending-title" class="btn btn-ghost">
+              返回封面
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: FLOATING ROOM ==================== -->
+  <div id="modal-floating" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="floating-modal-title">
+    <div class="modal-card modal-floating-card paper-card">
+      <div class="floating-aura-bar"></div>
+      <header class="modal-header">
+        <div>
+          <span class="modal-kicker">✦ 塔中央的心灵栖息地</span>
+          <h2 id="floating-modal-title">悬空心室</h2>
+        </div>
+        <button type="button" id="btn-close-floating" class="btn-close" aria-label="离开悬空心室">✕</button>
+      </header>
+
+      <div class="floating-body">
+        <!-- Ambient Quote & Diagnosis -->
+        <div class="floating-top-grid">
+          <div class="floating-quote-box">
+            <div class="floating-quote-head">
+              <span>🍃 室中微语</span>
+              <button type="button" id="btn-next-quote" class="btn-text-mini">换一句 ↻</button>
+            </div>
+            <p class="floating-quote-text" id="floating-quote-text">“慢一点没关系，你的灵魂正在赶来的路上。”</p>
+          </div>
+
+          <div class="floating-diagnosis-box" id="floating-diagnosis-box">
+            <div class="diagnosis-head">
+              <span>🧭 身心落差诊断</span>
+              <span class="diagnosis-pill" id="floating-lag-pill">身心同频</span>
+            </div>
+            <p class="diagnosis-text" id="floating-diagnosis-text"></p>
+          </div>
+        </div>
+
+        <!-- Healing Contemplation Event -->
+        <div class="floating-event-box" id="floating-event-box">
+          <div class="floating-event-head">
+            <span class="floating-event-tag">✨ 心室内观疗愈</span>
+            <h3 id="floating-event-title">静听呼吸</h3>
+          </div>
+          <p class="floating-event-scene" id="floating-event-scene"></p>
+          <div class="whisper-bubble whisper-floating" id="floating-whisper-box">
+            <div class="whisper-avatar" aria-hidden="true">🫧</div>
+            <div class="whisper-content">
+              <span class="whisper-speaker">来自心底的声音</span>
+              <p class="whisper-text" id="floating-event-whisper"></p>
+            </div>
+          </div>
+
+          <div class="choices-list" id="floating-choices-list"></div>
+
+          <div class="outcome-panel is-hidden" id="floating-outcome-panel">
+            <div class="outcome-badge">✦ 疗愈回响</div>
+            <p class="outcome-text" id="floating-outcome-text"></p>
+            <div class="outcome-deltas" id="floating-outcome-deltas"></div>
+            <div class="outcome-keepsake is-hidden" id="floating-outcome-keepsake">
+              <span class="keepsake-orb-icon" id="floating-outcome-ks-icon">🎐</span>
+              <div>
+                <div class="keepsake-unlock-tag">在心室拾得信物</div>
+                <strong id="floating-outcome-ks-name"></strong>
+                <p id="floating-outcome-ks-desc"></p>
+              </div>
+            </div>
+            <div class="floating-outcome-actions">
+              <button type="button" id="btn-floating-leave-after" class="btn btn-primary">
+                带着暖意回到塔中 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collected Keepsake Shelf -->
+        <div class="floating-shelf-box">
+          <div class="shelf-head">
+            <h4>🎐 信物陈列架</h4>
+            <span class="shelf-count" id="floating-shelf-count">已收集 0 件</span>
+          </div>
+          <div class="keepsake-shelf-grid" id="floating-keepsake-shelf"></div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" id="btn-leave-floating" class="btn btn-soft">
+          离开悬空心室，返回高塔
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SAVE / LOAD ==================== -->
+  <div id="modal-saves" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="saves-modal-title">
+    <div class="modal-card paper-card">
+      <header class="modal-header">
+        <div>
+          <span class="modal-kicker">💾 本地离线存档</span>
+          <h2 id="saves-modal-title">时光书签</h2>
+        </div>
+        <button type="button" class="btn-close js-close-modal" data-modal="modal-saves" aria-label="关闭">✕</button>
+      </header>
+
+      <div class="saves-body">
+        <p class="saves-hint">游戏会在每次选择后自动保存。你也可以使用下方 3 个手动书签槽位，或导出/导入本地 .json 存档文件。</p>
+        <div class="save-slots-list" id="save-slots-list"></div>
+
+        <div class="save-json-bar">
+          <button type="button" id="btn-export-json" class="btn btn-soft">📥 导出 .json 存档</button>
+          <button type="button" id="btn-import-json" class="btn btn-soft">📤 导入 .json 存档</button>
+          <input type="file" id="input-import-json" accept=".json,application/json" class="visually-hidden">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: COLLECTION ==================== -->
+  <div id="modal-collection" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="collection-modal-title">
+    <div class="modal-card modal-wide paper-card">
+      <header class="modal-header">
+        <div>
+          <span class="modal-kicker">📖 跨周目永久记忆</span>
+          <h2 id="collection-modal-title">人生图鉴</h2>
+        </div>
+        <button type="button" class="btn-close js-close-modal" data-modal="modal-collection" aria-label="关闭">✕</button>
+      </header>
+
+      <div class="collection-tabs" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="endings" role="tab" aria-selected="true">
+          🌅 人生结局 <span class="mini-count" id="col-endings-count">0/0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="keepsakes" role="tab" aria-selected="false">
+          🎐 心塔信物 <span class="mini-count" id="col-keepsakes-count">0/0</span>
+        </button>
+      </div>
+
+      <div class="collection-body">
+        <div id="tab-panel-endings" class="collection-grid"></div>
+        <div id="tab-panel-keepsakes" class="collection-grid is-hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Offline Scripts (Exact Load Order per DESIGN.md) -->
+  <script defer src="js/story-data.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/tower-renderer.js"></script>
+  <script defer src="js/ui.js"></script>
+</body>
+</html>
