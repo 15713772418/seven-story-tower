@@ -256,6 +256,7 @@
             </div>
 
             <!-- Choices List -->
+            <section id="task" class="task"></section>
             <div class="choices-list" id="ui-choices-list" role="group" aria-label="人生选择"></div>
 
             <!-- Immediate Outcome Feedback -->
@@ -347,6 +348,7 @@
             <button type="button" id="btn-ending-collection" class="btn btn-soft">
               📖 查看人生图鉴
             </button>
+            <button id="review" class="btn btn-soft">回看七层记忆</button>
             <button type="button" id="btn-ending-export" class="btn btn-soft">
               📥 导出纪念存档
             </button>
@@ -447,6 +449,12 @@
   </div>
 
   <!-- ==================== MODAL: SAVE / LOAD ==================== -->
+  <div id="memories" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+    <div class="modal-card paper-card">
+      <header class="modal-header"><h2 id="memory-title"></h2><button class="btn-close js-close-modal" aria-label="关闭">✕</button></header>
+      <div class="save-slots-list" id="records"></div>
+    </div>
+  </div>
   <div id="modal-saves" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="saves-modal-title">
     <div class="modal-card paper-card">
       <header class="modal-header">
@@ -505,6 +513,8 @@
   <script defer src="js/storage.js"></script>
   <script defer src="js/engine.js"></script>
   <script defer src="js/audio.js"></script>
+  <script defer src="js/vendor/three.min.js"></script>
+  <script defer src="js/minigames.js"></script>
   <script defer src="js/tower-renderer.js"></script>
   <script defer src="js/ui.js"></script>
 </body>

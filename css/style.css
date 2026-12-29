@@ -149,3 +149,30 @@ small { font-weight:400 }
 @media (prefers-reduced-motion:reduce) {
   *,*:before,*:after { animation:none!important; transition:none!important }
 }
+
+.tower-stage { aspect-ratio:7/11; overflow:hidden; isolation:isolate }
+.tower-stage canvas { pointer-events:auto; touch-action:none; cursor:grab }
+.tower-stage canvas:active { cursor:grabbing }
+.level,.tower-tip { position:absolute; background:#fff9e9ed; border-radius:14px; padding:3px 7px; font-size:12px }
+.level { left:0; translate:0 -50% }
+.level.current,.task button[aria-pressed=true] { color:#fff; background:#99502e }
+.tower-tip { top:2%; right:2%; pointer-events:none }
+.tower-tip:empty { display:none }
+.view-tools,.board,.board>div { display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap }
+.view-tools button { font-size:13px; padding:5px 12px; background:#fff7df }
+.task { padding:14px; border-radius:18px; background:linear-gradient(120deg,#fff0cf,#ffe4d9); margin:14px 0; text-align:center }
+.task p { font-size:14px; margin:4px 0 10px }
+.task small { display:block; margin-top:8px; font-weight:bold }
+.task button { background:#fffaf0; padding:7px 11px; box-shadow:0 3px #ddac7b }
+.board>div { width:100% }
+.board meter { width:34% }
+.board b { min-width:66px }
+.board.mirror,.board.orbit { position:relative; overflow:hidden; height:108px; border-radius:48px; background:#fffbef; border:4px double #cb9357 }
+.mirror canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair }
+.board.orbit { background:#243456 }
+.orbit button { position:absolute; translate:-50% -50%; padding:5px 8px; z-index:1 }
+.orbit button:disabled { opacity:1; background:#ffda64; box-shadow:0 0 14px gold }
+.orbit i { position:absolute; transform-origin:top left; border-top:2px solid gold; pointer-events:none }
+.board .sealed { padding:15px; border:2px dashed #bd8d62; background:#fff9e4 }
+.sealed:after { content:'印'; border-radius:50%; background:#b54035; padding:5px 10px; color:white }
+#records .selected-record { outline:2px solid #df9133; outline-offset:-2px }

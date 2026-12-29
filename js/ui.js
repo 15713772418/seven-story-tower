@@ -13,7 +13,25 @@
   for (const event of [...Object.values(story.events).flat(), ...story.floatingRoomEvents]) {
     for (const {keepsake:k} of event.choices) if (k) relics.set(k.id,k);
   }
-  const tower = new game.TowerRenderer($('tower-stage'), enter);
+  const tower = new game.TowerRenderer($('tower-stage'), enter, memories);
+  let task;
+  function memories(floor, selected) {
+    const rows = floor ? engine.state.floorRecords[floor] : Object.values(engine.state.floorRecords).flat();
+    put('memory-title',(floor ? floor+'F · '+story.floors[floor-1].stage : '七层')+' 记忆展柜');
+    const cards = rows.map(r=>{
+      const lag = r.bodyFloor-r.spiritFloor;
+      const node = card(r.floor+'F · '+r.title, r.taskName+' · '+r.actionSummary);
+      node.append(element('strong','我选择了「'+r.choiceText+'」'),element('p',r.outcome),
+        element('p',r.bodyFloor ? (r.keepsake ? '信物 '+r.keepsake.icon+r.keepsake.name : '未获得新信物')+
+          ' · 抉择后肉体 '+r.bodyFloor+'F / 精神 '+r.spiritFloor+'F · '+(lag?'相距 '+lag+' 层':'身心同频') : '旧存档未记录信物与身心位置'));
+      if (r.id===selected) node.className='selected-record';
+      return node;
+    });
+    $('records').replaceChildren(...(cards.length ? cards : ['这一层还没有留下记忆。']));
+    open('memories');
+    $('records').querySelector('.selected-record')?.scrollIntoView({block:'nearest'});
+  }
+  on('review',()=>memories());
   let modal, previousFocus, quoteIndex = 0;
 
   function element(tag, text, action) {
@@ -112,7 +130,7 @@
     const ready = !pending && engine.canEnterFloatingRoom();
     const hint = pending ? '读完回响后继续旅程' : ready ? '每层一次，进入即消耗本层机会' : '本层已内观，下层可再次进入';
     put('ui-floating-cta-desc',hint);
-    document.querySelector('.tower-hint').textContent = hint;
+    document.querySelector('.tower-hint').textContent = '拖动旋转 · 滚轮缩放 · 点击楼层回忆';
     $('btn-enter-floating').disabled = $('btn-open-floating-top').disabled = !ready;
     tower.render(s,ready);
   }
@@ -122,7 +140,14 @@
     put(prefix+'-event-scene',event.scene);
     put(prefix+'-event-whisper',event.innerVoice);
     show(prefix+'-outcome-panel',false);
-    show(prefix+'-choices-list',true);
+    show(prefix+'-choices-list',prefix!=='ui');
+    if (prefix==='ui') {
+      show('task',true);
+      game.MiniGames.mount($('task'),engine.state.bodyFloor,engine.state.floorStep,result=>{
+        task=result;
+        show('ui-choices-list',!!result);
+      },engine.state.floorRecords);
+    }
     $(prefix+'-choices-list').replaceChildren(...event.choices.map(c=>{
       const btn = element('button',c.text,()=>choose(prefix,c.id));
       btn.append(element('small',c.hint));
@@ -132,7 +157,9 @@
   const signed = n => (n>0?'+':'')+n;
   function choose(prefix,id) {
     const before = engine.getState();
-    const r = engine.choose(id);
+    if (prefix==='ui' && !task) return;
+    const r = engine.choose(id,prefix==='ui' ? task : undefined);
+    if (prefix==='ui') show('task',false);
     const floating = before.inFloatingRoom;
     dashboard(before,!floating);
     if (r.keepsake) sound.playKeepsake();
@@ -282,5 +309,5 @@
   sound.onChange(audio);
   audio();
   title();
-  game.UI = {engine,title,start};
+  game.UI = {engine,title,start,tower};
 })(window.TowerGame);

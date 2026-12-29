@@ -31,7 +31,7 @@ const engine = new Engine(story, store);
 const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)));
 const play = sign => {
   const choice = engine.getCurrentEvent().choices.find(c => sign * c.effects.spiritDelta > 0);
-  return engine.choose(choice.id);
+  return engine.choose(choice.id,{taskName:'整理记忆',actionSummary:'收好第 '+(engine.state.turn+1)+' 件宝物'});
 };
 
 const start = engine.newGame();
@@ -41,6 +41,15 @@ for (let i = 0; i < 3; i++) play(-1);
 assert.equal(engine.getLag(), 1);
 assert.equal(engine.getSyncRate(), 80);
 const lagged = engine.getState();
+assert.equal(lagged.floorRecords[1].length,3);
+assert.equal(lagged.floorRecords[1][2].bodyFloor,2);
+assert.equal(lagged.floorRecords[1][2].spiritFloor,1);
+assert.equal(lagged.floorRecords[1][0].actionSummary,'收好第 1 件宝物');
+same(store.loadAuto().floorRecords,lagged.floorRecords);
+const old={...lagged};
+delete old.floorRecords;
+const migrated=new Engine(story,null).loadState(store.importSaveJSON(store.exportSaveJSON(old)));
+same(store.importSaveJSON(store.exportSaveJSON(migrated)),migrated);
 assert(engine.enterFloatingRoom());
 const room = store.loadAuto();
 assert(room.inFloatingRoom);
@@ -122,6 +131,17 @@ const final = engine.getState();
 same(store.loadCollection().endings, [final.ending.id]);
 assert.equal(final.visitedEvents.length, 21);
 assert.equal(final.history.length, 21);
+for (let f=1;f<=7;f++) {
+  assert.equal(final.floorRecords[f].length,3);
+  for(const r of final.floorRecords[f]){
+    assert.equal(r.floor,f);
+    assert.ok(r.createdAt>0 && r.id && r.choiceText && r.taskName && r.effects);
+    assert.equal(r.eventId,final.history[r.turn-1].eventId);
+  }
+  store.saveSlot(f%3+1,final);
+  same(store.loadSlot(f%3+1).floorRecords,final.floorRecords);
+}
+assert.throws(()=>store.exportSaveJSON({...final,floorRecords:{}}));
 assert.equal(engine.getCurrentEvent(), null);
 assert(!engine.canEnterFloatingRoom());
 assert(final.keepsakes.length);

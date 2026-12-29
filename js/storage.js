@@ -31,6 +31,17 @@
   const range = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
   const id = x => typeof x === 'string' && x.length > 0;
   const item = x => x && id(x.id);
+  function validRecords(s) {
+    const rows = s.floorRecords;
+    if (rows === undefined) return true; // Pre-V2 save
+    return rows && Object.keys(rows).length === 7 && Array.from({length:7},(_,i)=>i+1).every(f=>{
+      const events = s.history.filter(h=>!h.inFloatingRoom && h.floor===f);
+      return Array.isArray(rows[f]) && rows[f].length===events.length && rows[f].every((r,i)=>
+        r && r.floor===f && r.turn===events[i].turn && r.eventId===events[i].eventId &&
+        [r.taskName,r.actionSummary].every(x=>id(x) && x.length<=512) &&
+        (r.createdAt===null || Number.isSafeInteger(r.createdAt) && r.createdAt>0));
+    });
+  }
   function valid(s) {
     return s && range(s.bodyFloor, 1, 7) && range(s.spiritFloor, 1, s.bodyFloor)
       && range(s.floorStep, 0, 2) && range(s.turn, 0, Number.MAX_SAFE_INTEGER)
@@ -39,6 +50,7 @@
       && Array.isArray(s.keepsakes) && s.keepsakes.every(item)
       && [s.visitedEvents, s.visitedFloatingEvents].every(a => Array.isArray(a) && a.every(id))
       && Array.isArray(s.history) && s.history.every(h => h && typeof h === 'object')
+      && validRecords(s)
       && typeof s.inFloatingRoom === 'boolean' && range(s.floatingRoomUsesOnFloor, 0, 1)
       && (!s.inFloatingRoom || (s.floatingRoomUsesOnFloor && !s.finished))
       && typeof s.finished === 'boolean'
@@ -67,13 +79,15 @@
       const replay = new game.Engine(game.STORY_DATA, null);
       for (const h of s.history) {
         if (h.inFloatingRoom && !replay.enterFloatingRoom()) return false;
-        if (!replay.choose(h.choiceId)) return false;
+        const task = s.floorRecords?.[h.floor]?.find(r=>r.turn===h.turn);
+        if (!replay.choose(h.choiceId,task)) return false;
       }
       if (s.floatingRoomUsesOnFloor && !replay.getState().floatingRoomUsesOnFloor) {
         if (!replay.enterFloatingRoom()) return false;
         if (!s.inFloatingRoom) replay.leaveFloatingRoom();
       }
       const expected = replay.getState();
+      if (!s.floorRecords) delete expected.floorRecords;
       return Object.keys(s).length === Object.keys(expected).length
         && Object.keys(expected).every(key => JSON.stringify(expected[key]) === JSON.stringify(s[key]));
     }

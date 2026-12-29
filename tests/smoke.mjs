@@ -17,7 +17,7 @@ for (const path of paths) {
   const source = readFileSync(join(root,path),'utf8');
   if (!path.endsWith('.js')) continue;
   assert.doesNotMatch(source,/^\s*(?:import|export)\b/m);
-  for (const m of source.matchAll(/(?:\$|getElementById|put|show|on)\('([^']+)'\s*[,)]/g))
+  for (const m of source.matchAll(/(?<!\w)(?:\$|getElementById|put|show|on)\('([^']+)'\s*[,)]/g))
     assert.ok(ids.includes(m[1]),path+' #'+m[1]);
 }
 
@@ -45,14 +45,66 @@ function smoke() {
       click('.js-toggle-audio');
       click('#btn-new-game');
       fits();
-      check(document.querySelectorAll('#tower-stage text').length===7,'tower');
+      const tower=UI.tower, canvas=tower.canvas;
+      check(tower.bases.length===7 && canvas.width && (innerWidth===390 ? tower.ctx : tower.gl?.info.render.calls),'tower render');
+      const pointer=(el,type,x,y)=>{
+        const rect=el.getBoundingClientRect();
+        el.dispatchEvent(new PointerEvent('pointer'+type,{pointerId:5,clientX:rect.left+x,clientY:rect.top+y}));
+      };
+      const press=obj=>{
+        const xy=tower.project(obj);
+        pointer(canvas,'down',...xy);
+        pointer(canvas,'up',...xy);
+      };
+      const before=tower.camera.position.clone();
+      pointer(canvas,'down',50,50);
+      pointer(canvas,'move',160,85);
+      pointer(canvas,'up',160,85);
+      check(before.distanceTo(tower.camera.position)>1 && before.y!==tower.camera.position.y,'drag');
+      const zoom=tower.camera.zoom;
+      canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:-100}));
+      check(tower.camera.zoom>zoom,'zoom');
+      click('.view-tools button:last-child');
+      check(tower.camera.zoom>2,'focus');
+      click('.view-tools button');
+      function task(){
+        const btn=(i=1)=>click('#task .board button:nth-of-type('+i+')');
+        check(!get('ui-choices-list').getClientRects().length,'gated');
+        switch(UI.engine.state.bodyFloor){
+          case 1:btn();btn(2);break;
+          case 2:btn();btn();btn();btn();break;
+          case 3:
+            for(let i=0;i<10;i++)click('#task .board div:nth-child('+(i%3+1)+') button:last-child');
+            break;
+          case 4:
+            for(const b of document.querySelectorAll('#task button'))if(/自责|攀比/.test(b.textContent))b.click();
+            break;
+          case 5:{
+            const c=document.querySelector('#task canvas');
+            pointer(c,'down',0,12);
+            pointer(c,'move',c.clientWidth,18);
+            pointer(c,'move',0,75);
+            break;
+          }
+          case 6:btn();btn(2);btn();btn();break;
+          case 7:for(let i=1;i<=4;i++)btn(i);
+        }
+        fits();
+      }
+      task();
       click('#ui-choices-list button');
+      check(Storage.loadAuto().floorRecords[1][0].actionSummary.includes('小熊'),'saved action');
+      pointer(canvas,'move',...tower.project(tower.gems[0]));
+      check(tower.tip.textContent.includes(tower.gems[0].userData.record.title),'hover');
+      press(tower.gems[0]);
+      check(get('records').querySelector('.selected-record')?.textContent.includes('小熊'),'memory');
+      click('#memories button');
       click('#btn-next-step');
       click('#btn-open-saves');
       check(Storage.listSlots().every(x=>x===null),'empty slots');
       click('#save-slots-list button');
       click('#modal-saves .btn-close');
-      click('.heart');
+      press(tower.heart);
       click('#btn-next-quote');
       const saved = Storage.loadAuto();
       check(saved.inFloatingRoom && saved.floatingRoomUsesOnFloor===1,'entry');
@@ -63,11 +115,15 @@ function smoke() {
       click('#btn-back-title');
       click('#btn-continue-game');
       for (let i=1;i<21;i++) {
+        task();
         click('#ui-choices-list button:last-child');
         click('#btn-next-step');
       }
       check(Storage.loadAuto().finished && get('ending-title').textContent===Storage.loadAuto().ending.title,'ending');
       fits();
+      click('#review');
+      check(get('records').children.length===21 && get('records').textContent.includes('事业4 / 热爱3 / 陪伴3'),'all records');
+      click('#memories button');
       click('#btn-ending-collection');
       click('[data-tab=keepsakes]');
       check(get('tab-panel-keepsakes').textContent.includes('半截彩虹蜡笔'),'relic');
@@ -83,10 +139,11 @@ function smoke() {
       click('#btn-close-floating');
       check(get('btn-enter-floating').disabled,'early exit consumes visit');
       for (let i=0;i<3;i++) {
+        task();
         click('#ui-choices-list button:last-child');
         click('#btn-next-step');
       }
-      check(document.querySelector('.thread.mist') && get('ui-sync-rate').textContent==='80%','lag');
+      check(tower.mist.material.color.equals(new THREE.Color(0x96dfff)) && get('ui-sync-rate').textContent==='80%','lag');
       click('#btn-enter-floating');
       check(Storage.loadAuto().bodyFloor===2 && Storage.loadAuto().inFloatingRoom,'next floor visit');
       parent.postMessage('SMOKE_PASS '+innerWidth,'*');
@@ -108,9 +165,9 @@ try {
     const frame = join(dir,'frame.html');
     writeFileSync(frame,`<!doctype html><script>onmessage=e=>document.body.textContent=e.data</script>
       <iframe src="index.html" width="${width}" height="900"></iframe>`);
-    const result = execFileSync(browser,['--headless','--disable-gpu','--no-first-run','--disable-background-networking',
+    const result = execFileSync(browser,['--headless',...(width===390?['--disable-webgl']:['--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--no-first-run','--disable-background-networking',
       '--user-data-dir='+join(dir,'profile'+width),'--virtual-time-budget=500','--dump-dom',pathToFileURL(frame).href],
-      {encoding:'utf8',timeout:30000,windowsHide:true,stdio:['ignore','pipe','pipe']});
+      {encoding:'utf8',timeout:90000,windowsHide:true,stdio:['ignore','pipe','pipe']});
     assert.ok(result.includes('>SMOKE_PASS '+width+'</body>'),result.slice(-750));
     console.log(result.match(/SMOKE_PASS \d+/)[0]);
   }
